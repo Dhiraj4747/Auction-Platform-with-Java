@@ -1,0 +1,59 @@
+eureka:
+  instance:
+    prefer-ip-address: true
+
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+jwt:
+  secret: XWYMvVz9l/S4Z1FqHk48G8QwVgCSMziNEVUBqhY3zNs=
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          globalcors:
+            corsConfigurations:
+              '[/**]':
+                allowedOrigins:
+                  - "http://localhost:5173"
+                allowedMethods:
+                  - GET
+                  - POST
+                  - PUT
+                  - DELETE
+                  - OPTIONS
+                allowedHeaders:
+                  - "*"
+                allowCredentials: true
+          routes:
+
+            - id: USERS
+              uri: lb://REGISTER-USER
+              predicates:
+                - Path=/users/**
+              filters:
+                - JwtAuthenticationFilter
+
+            - id: AUTH
+              uri: lb://AUTH-USER
+              predicates:
+                - Path=/auth/**
+
+            - id: AUCTION
+              uri: lb://ORDER-SERVICE
+              predicates:
+                - Path=/auction/**
+              filters:
+                - JwtAuthenticationFilter
+
+            - id: BID
+              uri: lb://BID-SERVICE
+              predicates:
+                  - Path=/bid/**
+              filters:
+                - JwtAuthenticationFilter
